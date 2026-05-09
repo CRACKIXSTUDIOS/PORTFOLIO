@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="CRACKIX STUDIO portfolio - public client view for websites, digital experiences, branding, and 3D web projects.">
+<title>CRACKIX STUDIO | Portfolio</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+:root {
+  --primary: #00e0ff;
+  --accent: #ff4d6d;
+  --gold: #f5c842;
+  --dark: #050505;
+  --panel: rgba(255,255,255,0.055);
+  --panel-strong: rgba(255,255,255,0.09);
+  --border: rgba(255,255,255,0.12);
+  --text: #ffffff;
+  --muted: rgba(255,255,255,0.66);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--dark);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent 80%);
+  z-index: 0;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 60px;
+  background: rgba(5,5,5,0.78);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  backdrop-filter: blur(16px);
+}
+
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.logo span { color: var(--primary); }
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: color 0.2s ease;
+}
+.nav-links a:hover { color: var(--text); }
+.nav-cta {
+  border: 1px solid var(--primary);
+  color: var(--primary) !important;
+  padding: 10px 18px;
+}
+.nav-cta:hover {
+  background: var(--primary);
+  color: #001015 !important;
+}
+
+/* ── HAMBURGER ── */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  background: none;
+  border: 1px solid rgba(255,255,255,0.15);
+  padding: 8px;
+  flex-shrink: 0;
+}
+.hamburger span {
+  display: block;
+  width: 100%;
+  height: 1.5px;
+  background: var(--text);
+  transition: all 0.3s ease;
+  transform-origin: center;
+}
+.hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+/* ── MOBILE MENU DRAWER ── */
+.mobile-menu {
+  display: none;
+  position: fixed;
+  top: 65px; left: 0; right: 0;
+  z-index: 99;
+  background: rgba(5,5,5,0.97);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  backdrop-filter: blur(20px);
+  padding: 28px 28px 34px;
+  flex-direction: column;
+  gap: 6px;
+  transform: translateY(-8px);
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+.mobile-menu.open {
+  display: flex;
+  transform: translateY(0);
+  opacity: 1;
+}
+.mobile-menu a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  transition: color 0.2s ease;
+}
+.mobile-menu a:hover { color: var(--primary); }
+.mobile-menu a:last-child { border-bottom: none; }
+.mobile-menu .mob-cta {
+  margin-top: 10px;
+  background: var(--primary);
+  color: #001015 !important;
+  text-align: center;
+  padding: 14px 24px;
+  font-weight: 700;
+  border: none;
+}
+
+/* ── SECTIONS ── */
+section {
+  position: relative;
+  z-index: 1;
+  padding: 110px 80px;
+}
+.section-inner {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+}
+
+/* ── HERO ── */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding-top: 120px;
+  overflow: hidden;
+}
+#canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  width: min(980px, 100%);
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--primary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin-bottom: 22px;
+}
+.eyebrow::before {
+  content: "";
+  width: 36px;
+  height: 1px;
+  background: var(--primary);
+}
+.hero-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(3.2rem, 9vw, 8rem);
+  line-height: 0.9;
+  font-weight: 800;
+  max-width: 900px;
+}
+.hero-title span { color: var(--primary); }
+.hero-sub {
+  margin-top: 24px;
+  color: var(--muted);
+  max-width: 620px;
+  font-size: clamp(1rem, 2vw, 1.18rem);
+  line-height: 1.75;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 34px;
+}
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 1px solid rgba(255,255,255,0.18);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  cursor: pointer;
+  background: transparent;
+  font-family: 'Inter', sans-serif;
+}
+.btn:hover { transform: translateY(-2px); border-color: var(--primary); }
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #001015;
+}
+.btn-primary:hover {
+  background: transparent;
+  color: var(--primary);
+}
+
+/* ── STATS ── */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(130px, 1fr));
+  gap: 1px;
+  width: min(760px, 100%);
+  margin-top: 70px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.stat {
+  background: rgba(5,5,5,0.64);
+  padding: 24px;
+}
+.stat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+.stat-label {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* ── SECTION TYPOGRAPHY ── */
+.section-tag {
+  color: var(--primary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.2rem, 5vw, 4.5rem);
+  line-height: 1;
+  font-weight: 800;
+  max-width: 760px;
+}
+.section-copy {
+  color: var(--muted);
+  line-height: 1.8;
+  max-width: 620px;
+  margin-top: 18px;
+}
+
+/* ── SERVICES ── */
+#services {
+  background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0));
+}
+.services {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  margin-top: 48px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+.service-card {
+  min-height: 230px;
+  padding: 28px;
+  background: rgba(12,12,12,0.96);
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+.service-card:hover {
+  background: rgba(0,224,255,0.08);
+  transform: translateY(-4px);
+}
+.service-kicker {
+  color: var(--gold);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 26px;
+}
+.service-card h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.15rem;
+  margin-bottom: 10px;
+}
+.service-card p {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+/* ── PROJECTS ── */
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+  margin-top: 48px;
+}
+.project-card {
+  position: relative;
+  min-height: 430px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  isolation: isolate;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+  cursor: pointer;
+}
+.project-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--bg);
+  transition: transform 0.45s ease, filter 0.45s ease;
+}
+.project-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.34) 55%, rgba(0,0,0,0.12));
+}
+.project-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--primary);
+}
+.project-card:hover::before {
+  transform: scale(1.06);
+  filter: saturate(1.15);
+}
+.project-type {
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.project-card h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.7rem;
+  line-height: 1.08;
+  margin-bottom: 10px;
+}
+.project-card p {
+  color: rgba(255,255,255,0.74);
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+.project-open {
+  width: fit-content;
+  margin-top: 24px;
+  border: 1px solid rgba(255,255,255,0.22);
+  padding: 10px 16px;
+  color: var(--text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.project-card:hover .project-open {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #001015;
+}
+
+/* ── DEMO MODAL ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(0,0,0,0.88);
+  backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+.modal {
+  position: relative;
+  width: min(540px, 100%);
+  background: #0a1520;
+  border: 1px solid rgba(0,224,255,0.2);
+  padding: 48px 44px;
+  transform: translateY(18px) scale(0.97);
+  transition: transform 0.35s cubic-bezier(.22,.68,0,1.2);
+  box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,224,255,0.06);
+}
+.modal-overlay.active .modal {
+  transform: translateY(0) scale(1);
+}
+.modal-close {
+  position: absolute;
+  top: 18px; right: 18px;
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.12);
+  color: var(--muted);
+  font-size: 1.1rem;
+  background: transparent;
+  transition: border-color 0.2s, color 0.2s;
+  font-family: 'Inter', sans-serif;
+}
+.modal-close:hover { border-color: var(--accent); color: var(--accent); }
+.modal-tag {
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.modal h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+.modal p {
+  color: var(--muted);
+  font-size: 0.98rem;
+  line-height: 1.75;
+  margin-bottom: 28px;
+}
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ── CONTACT ── */
+.contact-band {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 40px;
+  align-items: center;
+  padding: 46px;
+  border: 1px solid var(--border);
+  background: linear-gradient(135deg, rgba(0,224,255,0.09), rgba(255,77,109,0.08));
+}
+.contact-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ── BACKEND ── */
+.backend-showcase {
+  position: relative;
+  overflow: hidden;
+  background: #02070b;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.backend-frame {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 44px;
+  align-items: center;
+}
+.backend-copy h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.2rem, 5vw, 4.8rem);
+  line-height: 0.95;
+  font-weight: 800;
+  max-width: 640px;
+}
+.backend-copy h2 span { color: var(--primary); }
+.keyword-cloud { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.keyword-cloud span {
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.055);
+  color: rgba(255,255,255,0.78);
+  padding: 10px 14px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ── FOOTER ── */
+footer {
+  position: relative;
+  z-index: 1;
+  padding: 62px 80px 30px;
+  background: #07131a;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.78);
+  font-size: 0.88rem;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.25fr repeat(3, 1fr);
+  gap: 42px;
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  text-align: left;
+}
+.footer-brand {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--text);
+}
+.footer-brand span { color: var(--primary); }
+.footer-text { color: rgba(255,255,255,0.6); line-height: 1.7; margin-top: 14px; max-width: 310px; }
+.footer-col h3 { font-family: 'Syne', sans-serif; color: var(--text); font-size: 1rem; margin-bottom: 18px; text-transform: uppercase; }
+.footer-col a, .footer-col p { display: block; color: rgba(255,255,255,0.68); text-decoration: none; margin-bottom: 13px; line-height: 1.45; }
+.footer-col a:hover { color: var(--primary); }
+.footer-bottom {
+  width: min(1180px, 100%);
+  margin: 42px auto 0;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255,255,255,0.14);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px;
+  color: rgba(255,255,255,0.58);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 980px) {
+  nav { padding: 18px 24px; }
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+
+  section { padding: 84px 24px; }
+  #hero { padding-top: 110px; }
+
+  .services,
+  .contact-band,
+  .backend-frame,
+  .footer-grid { grid-template-columns: 1fr; }
+
+  .projects-grid { grid-template-columns: 1fr; }
+  .project-card { min-height: 340px; }
+  .backend-showcase { padding-top: 84px; padding-bottom: 84px; }
+  .footer-bottom { flex-direction: column; }
+  .stats { grid-template-columns: 1fr; }
+  .contact-actions { justify-content: flex-start; }
+  footer { padding: 46px 24px 26px; }
+  .modal { padding: 36px 28px; }
+}
+
+@media (min-width: 981px) and (max-width: 1180px) {
+  .services { grid-template-columns: repeat(2, 1fr); }
+  .projects-grid { grid-template-columns: repeat(2, 1fr); }
+  .footer-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <a class="logo" href="#hero">CRACKIX <span>STUDIO</span></a>
+  <div class="nav-links">
+    <a href="#services">Services</a>
+    <a href="#projects">Portfolio</a>
+    <a href="#contact" class="nav-cta">Contact</a>
+  </div>
+  <button class="hamburger" id="hamburger" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ── MOBILE MENU ── -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#services" onclick="closeMobileMenu()">Services</a>
+  <a href="#projects" onclick="closeMobileMenu()">Portfolio</a>
+  <a href="#contact" onclick="closeMobileMenu()" class="mob-cta">Contact Us</a>
+</div>
+
+<main>
+  <!-- ── HERO ── -->
+  <section id="hero">
+    <canvas id="canvas" aria-hidden="true"></canvas>
+    <div class="section-inner hero-content">
+      <div class="eyebrow">Public Portfolio View</div>
+      <h1 class="hero-title">CRACKIX <span>STUDIO</span></h1>
+      <p class="hero-sub">
+        We design, develop, and deliver modern websites for brands that want a sharp digital presence.
+        Explore selected client-ready work below.
+      </p>
+      <div class="hero-actions">
+        <a href="#projects" class="btn btn-primary">View Portfolio</a>
+        <a href="#contact" class="btn">Start a Project</a>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-num">13</div>
+          <div class="stat-label">Projects in 2 Months</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">100%</div>
+          <div class="stat-label">Public View</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">3+</div>
+          <div class="stat-label">Years Experience</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SERVICES ── -->
+  <section id="services">
+    <div class="section-inner">
+      <div class="section-tag">What We Build</div>
+      <h2 class="section-title">Premium digital experiences for growing brands.</h2>
+      <p class="section-copy">
+        CRACKIX STUDIO creates public websites, professional videography, video editing, poster making, ad campaigns, digital marketing assets, and client-ready web development demos.
+      </p>
+      <div class="services">
+        <div class="service-card">
+          <div class="service-kicker">01</div>
+          <h3>Professional Videography</h3>
+          <p>Sharp event, brand, and product visuals planned for online reach and client trust.</p>
+        </div>
+        <div class="service-card">
+          <div class="service-kicker">02</div>
+          <h3>Professional Video Editing</h3>
+          <p>Clean cuts, color, sound, reels, and final exports shaped for every platform.</p>
+        </div>
+        <div class="service-card">
+          <div class="service-kicker">03</div>
+          <h3>Web Development</h3>
+          <p>Responsive public-view websites, landing pages, and demo pages for client review.</p>
+        </div>
+        <div class="service-card">
+          <div class="service-kicker">04</div>
+          <h3>Poster Making</h3>
+          <p>High-impact posters, banners, and creative assets for offers, events, and launches.</p>
+        </div>
+        <div class="service-card">
+          <div class="service-kicker">05</div>
+          <h3>Ad Running</h3>
+          <p>Campaign setup and ad creatives designed to bring the right audience to your brand.</p>
+        </div>
+        <div class="service-card">
+          <div class="service-kicker">06</div>
+          <h3>Digital Marketing</h3>
+          <p>Content, strategy, and growth support for brands that need stronger visibility.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PROJECTS ── -->
+  <section id="projects">
+    <div class="section-inner">
+      <div class="section-tag">Selected Work</div>
+      <h2 class="section-title">Client websites ready to view.</h2>
+      <p class="section-copy">
+        Public-view demos open directly for clients on desktop and mobile. Tap any project to request a live walkthrough.
+      </p>
+
+      <div class="projects-grid">
+        <!-- SKRS -->
+        <div class="project-card"
+          style="--bg: url('skrs.jpg') center/cover;"
+          onclick="openModal('skrs')">
+          <div class="project-type">Web Development</div>
+          <h3>SKRS</h3>
+          <p>Uploaded index website prepared for smooth desktop and mobile client review.</p>
+          <span class="project-open">View Demo →</span>
+        </div>
+
+        <!-- Cafe 90s -->
+        <div class="project-card"
+          style="--bg: url('https://images.unsplash.com/photo-1600891964599-f61ba0e24092?w=900&q=80') center/cover;"
+          onclick="openModal('cafe90s')">
+          <div class="project-type">Restaurant Website</div>
+          <h3>Cafe 90's</h3>
+          <p>Retro container-style cafe website with menu, reviews, contact, and a polished public landing page.</p>
+          <span class="project-open">View Demo →</span>
+        </div>
+
+        <!-- Malligai -->
+        <div class="project-card"
+          style="--bg: url('alaap-d-Fv3uNhZVMJU-unsplash.jpg') center/cover;"
+          onclick="openModal('malligai')">
+          <div class="project-type">Fine Dining Website</div>
+          <h3>Malligai Restaurant</h3>
+          <p>Elegant Kongu cuisine website with premium restaurant storytelling and client-ready sections.</p>
+          <span class="project-open">View Demo →</span>
+        </div>
+
+        <!-- Hair Oil -->
+        <div class="project-card"
+          style="--bg: url('https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=900&q=80') center/cover;"
+          onclick="openModal('hairoil')">
+          <div class="project-type">3D Product Website</div>
+          <h3>Hair Oil 3D Store</h3>
+          <p>Interactive product experience with 3D bottle visuals, size selector, checkout layout, and receipt flow.</p>
+          <span class="project-open">View Demo →</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CONTACT ── -->
+  <section id="contact">
+    <div class="section-inner">
+      <div class="contact-band">
+        <div>
+          <div class="section-tag">Contact</div>
+          <h2 class="section-title">Let us build your next public website.</h2>
+          <p class="section-copy">
+            Send us your project details and we will reply with the next steps for websites, video, posters, ads, or digital marketing.
+          </p>
+        </div>
+        <div class="contact-actions">
+          <a class="btn btn-primary" href="mailto:vmvefx@gmail.com">Email Us</a>
+          <a class="btn" href="https://wa.me/919600925055" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── BACKEND SHOWCASE ── -->
+  <section class="backend-showcase" id="backend">
+    <div class="section-inner backend-frame">
+      <div class="backend-copy">
+        <div class="section-tag">Public View Ready</div>
+        <h2>Backend support for <span>client-ready</span> launches.</h2>
+        <p class="section-copy">
+          A clean final section for confidence: fast pages, contact links, public demo access, and mobile-friendly layouts.
+        </p>
+        <div class="keyword-cloud" aria-label="Key services">
+          <span>Public View</span>
+          <span>Mobile Ready</span>
+          <span>Web Development</span>
+          <span>Video Editing</span>
+          <span>Ad Running</span>
+          <span>Digital Marketing</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-col">
+      <div class="footer-brand">CRACKIX <span>STUDIO</span></div>
+      <p class="footer-text">Public portfolio view for websites, video, posters, ad campaigns, and digital marketing work.</p>
+    </div>
+    <div class="footer-col">
+      <h3>Company</h3>
+      <a href="#services">What We Build</a>
+      <a href="#projects">Demo Websites</a>
+      <a href="#contact">Contact Us</a>
+    </div>
+    <div class="footer-col">
+      <h3>Services</h3>
+      <a href="#services">Professional Videography</a>
+      <a href="#services">Professional Video Editing</a>
+      <a href="#services">Web Development</a>
+      <a href="#services">Poster Making</a>
+      <a href="#services">Ad Running</a>
+      <a href="#services">Digital Marketing</a>
+    </div>
+    <div class="footer-col">
+      <h3>Reach Us</h3>
+      <a href="mailto:vmvefx@gmail.com">vmvefx@gmail.com</a>
+      <a href="https://wa.me/919600925055" target="_blank" rel="noopener noreferrer">WhatsApp Us</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>Copyright 2026 CRACKIX STUDIO. All rights reserved.</p>
+    <p>Built for public client viewing on desktop and mobile.</p>
+  </div>
+</footer>
+
+<!-- ── DEMO MODAL ── -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-tag" id="modalTag">Web Development</div>
+    <h2 id="modalTitle">Project Name</h2>
+    <p id="modalDesc">Project description goes here.</p>
+    <div class="modal-actions">
+      <a class="btn btn-primary" id="modalWA" href="#" target="_blank" rel="noopener">Request on WhatsApp</a>
+      <a class="btn" id="modalEmail" href="#">Request by Email</a>
+    </div>
+  </div>
+</div>
+
+<!-- ── THREE.JS BACKGROUND ── -->
+<script>
+const canvas = document.getElementById("canvas");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+const group = new THREE.Group();
+scene.add(group);
+
+const coreGeometry = new THREE.IcosahedronGeometry(2.2, 1);
+const coreMaterial = new THREE.MeshStandardMaterial({
+  color: 0x00e0ff,
+  wireframe: true,
+  roughness: 0.28,
+  metalness: 0.45
+});
+const core = new THREE.Mesh(coreGeometry, coreMaterial);
+group.add(core);
+
+for (let i = 0; i < 70; i++) {
+  const starGeometry = new THREE.SphereGeometry(Math.random() * 0.018 + 0.008, 8, 8);
+  const starMaterial = new THREE.MeshBasicMaterial({
+    color: i % 3 === 0 ? 0xff4d6d : 0xffffff,
+    transparent: true,
+    opacity: Math.random() * 0.45 + 0.18
+  });
+  const star = new THREE.Mesh(starGeometry, starMaterial);
+  star.position.set(
+    (Math.random() - 0.5) * 18,
+    (Math.random() - 0.5) * 12,
+    (Math.random() - 0.5) * 10
+  );
+  group.add(star);
+}
+
+const light = new THREE.PointLight(0xffffff, 1.35);
+light.position.set(5, 5, 5);
+scene.add(light);
+scene.add(new THREE.AmbientLight(0x00e0ff, 0.22));
+camera.position.z = 6;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const time = Date.now() * 0.001;
+  core.rotation.x += 0.004;
+  core.rotation.y += 0.006;
+  group.rotation.y = Math.sin(time * 0.22) * 0.18;
+  group.rotation.x = Math.cos(time * 0.18) * 0.08;
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener("resize", () => {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+});
+</script>
+
+<!-- ── HAMBURGER MENU ── -->
+<script>
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('open');
+  mobileMenu.classList.toggle('open');
+});
+
+function closeMobileMenu() {
+  hamburger.classList.remove('open');
+  mobileMenu.classList.remove('open');
+}
+</script>
+
+<!-- ── PROJECT DEMO MODAL ── -->
+<script>
+const projects = {
+  skrs: {
+    tag: "Web Development",
+    title: "SKRS",
+    desc: "A polished index website built for smooth desktop and mobile client review. Request a live walkthrough — we'll send you the demo link directly.",
+    wa: "Hi CRACKIX STUDIO, I'd like to view the SKRS demo website.",
+    email: "subject=SKRS Demo Request&body=Hi, I'd like to see the SKRS demo."
+  },
+  cafe90s: {
+    tag: "Restaurant Website",
+    title: "Cafe 90's",
+    desc: "A retro container-style cafe website featuring menu, reviews, a contact section, and a polished landing page. Get the link sent to you.",
+    wa: "Hi CRACKIX STUDIO, I'd like to view the Cafe 90's demo website.",
+    email: "subject=Cafe 90s Demo Request&body=Hi, I'd like to see the Cafe 90's demo."
+  },
+  malligai: {
+    tag: "Fine Dining Website",
+    title: "Malligai Restaurant",
+    desc: "An elegant Kongu cuisine restaurant website with premium storytelling and client-ready sections. Request the live demo link now.",
+    wa: "Hi CRACKIX STUDIO, I'd like to view the Malligai Restaurant demo website.",
+    email: "subject=Malligai Demo Request&body=Hi, I'd like to see the Malligai Restaurant demo."
+  },
+  hairoil: {
+    tag: "3D Product Website",
+    title: "Hair Oil 3D Store",
+    desc: "An interactive 3D product experience with bottle visuals, size selector, checkout layout, and receipt flow. Tap below for a live walkthrough.",
+    wa: "Hi CRACKIX STUDIO, I'd like to view the Hair Oil 3D Store demo website.",
+    email: "subject=Hair Oil 3D Demo Request&body=Hi, I'd like to see the Hair Oil 3D Store demo."
+  }
+};
+
+function openModal(key) {
+  const p = projects[key];
+  document.getElementById('modalTag').textContent = p.tag;
+  document.getElementById('modalTitle').textContent = p.title;
+  document.getElementById('modalDesc').textContent = p.desc;
+  document.getElementById('modalWA').href = `https://wa.me/919600925055?text=${encodeURIComponent(p.wa)}`;
+  document.getElementById('modalEmail').href = `mailto:vmvefx@gmail.com?${p.email}`;
+  document.getElementById('modalOverlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+</script>
+
+</body>
+</html>
